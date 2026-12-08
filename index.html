@@ -160,6 +160,27 @@
     td.year{font-size:11px}
     .note{font-size:9px;padding:1px 4px}
   }
+  .card-list{display:none}
+  @media(max-width:640px){
+    .table-wrap{display:none}
+    .card-list{display:block}
+    .fc{
+      background:var(--card);border:1px solid var(--line);border-radius:12px;
+      box-shadow:var(--shadow-sm);padding:12px 12px 14px;margin-bottom:14px;
+    }
+    .fc-info{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line-soft)}
+    .fci1{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:1px}
+    .fci2{font-size:15px;font-weight:700;color:var(--gold-deep);letter-spacing:1px}
+    .fci2 .note{margin-left:5px}
+    .fc-stars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 9px}
+    .fs{border:1px solid var(--line-soft);border-radius:8px;padding:7px 2px;text-align:center;font-size:12px}
+    .fs em{display:block;font-style:normal;font-size:10px;letter-spacing:1px;opacity:.72;font-weight:700;margin-bottom:1px}
+    .fs b{display:block;font-family:"Noto Serif TC","PMingLiU","SimSun",serif;font-size:17px;font-weight:600;line-height:1.2}
+    .fs i{display:block;font-style:normal;font-size:9px;opacity:.82;margin-top:2px}
+    .fs.good{background:var(--good-bg);color:var(--good-ink);border-color:var(--good-line)}
+    .fs.bad{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--bad-line)}
+    .fs.none{color:var(--ink-faint)}
+  }
   @media print{
     body{background:#fff;padding:0}
     .input-card,.toolbar,.titlebar .made{display:none}
@@ -218,13 +239,14 @@
     <div class="table-wrap">
       <table id="t2">
         <thead><tr>
-          <th>屋齡</th><th>西元年</th><th>對象</th><th>卦命</th>
+          <th>屋齡</th><th>西元年</th><th>卦命</th>
           <th>絕命</th><th>五鬼</th><th>六煞</th><th>禍害</th>
           <th>生氣</th><th>延年</th><th>天醫</th><th>伏位</th>
         </tr></thead>
         <tbody id="t2body"></tbody>
       </table>
     </div>
+    <div class="card-list" id="cards"></div>
   </div>
 </div>
 
@@ -315,7 +337,19 @@ function render(){
       const k=map[abbr];
       return '<td class="star '+(good?'good':'bad')+'"><b>'+S9[k].g+'</b><small>'+S9[k].dir+'</small></td>';
     }).join('');
-    return '<tr><td>'+r.age+'</td><td class="year">'+r.year+'</td><td class="obj">'+r.obj+'</td><td>'+s.n+s.g+guaNote(r)+'</td>'+cells+'</tr>';
+    return '<tr><td>'+r.age+'</td><td class="year">'+r.year+'</td><td>'+s.n+s.g+guaNote(r)+'</td>'+cells+'</tr>';
+  }).join('');
+  $('#cards').innerHTML=rows.map(r=>{
+    const map=lookup(r);
+    const s=S9[r.gua];
+    const line1=r.age+(r.year!=='—'?'　'+r.year:'');
+    const line2=s.n+s.g+guaNote(r);
+    const stars=ROWS.map(([abbr,full,good])=>{
+      if(!map) return '<div class="fs none"><em>'+full+'</em><b>—</b><i></i></div>';
+      const k=map[abbr];
+      return '<div class="fs '+(good?'good':'bad')+'"><em>'+full+'</em><b>'+S9[k].g+'</b><i>'+S9[k].dir+'</i></div>';
+    }).join('');
+    return '<div class="fc"><div class="fc-info"><span class="fci1">'+line1+'</span><span class="fci2">'+line2+'</span></div><div class="fc-stars">'+stars+'</div></div>';
   }).join('');
   $('#hint').classList.add('hidden');
 }
