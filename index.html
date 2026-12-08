@@ -160,26 +160,28 @@
     td.year{font-size:11px}
     .note{font-size:9px;padding:1px 4px}
   }
-  .card-list{display:none}
+  .table-mobile{display:none}
   @media(max-width:640px){
     .table-wrap{display:none}
-    .card-list{display:block}
-    .fc{
-      background:var(--card);border:1px solid var(--line);border-radius:12px;
-      box-shadow:var(--shadow-sm);padding:12px 12px 14px;margin-bottom:14px;
+    .table-mobile{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow-sm)}
+    table#t2m{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:11px}
+    #t2m th,#t2m td{border:1px solid var(--line-soft);padding:6px 2px;text-align:center;vertical-align:middle}
+    #t2m th{
+      background:linear-gradient(180deg,#f3ecdc 0%,#ece2cd 100%);
+      font-weight:700;color:var(--ink);font-size:10px;letter-spacing:0;white-space:nowrap;
+      border-bottom:2px solid var(--gold);padding:7px 2px;
     }
-    .fc-info{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line-soft)}
-    .fci1{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:1px}
-    .fci2{font-size:15px;font-weight:700;color:var(--gold-deep);letter-spacing:1px}
-    .fci2 .note{margin-left:5px}
-    .fc-stars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 9px}
-    .fs{border:1px solid var(--line-soft);border-radius:8px;padding:7px 2px;text-align:center;font-size:12px}
-    .fs em{display:block;font-style:normal;font-size:10px;letter-spacing:1px;opacity:.72;font-weight:700;margin-bottom:1px}
-    .fs b{display:block;font-family:"Noto Serif TC","PMingLiU","SimSun",serif;font-size:17px;font-weight:600;line-height:1.2}
-    .fs i{display:block;font-style:normal;font-size:9px;opacity:.82;margin-top:2px}
-    .fs.good{background:var(--good-bg);color:var(--good-ink);border-color:var(--good-line)}
-    .fs.bad{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--bad-line)}
-    .fs.none{color:var(--ink-faint)}
+    #t2m th:first-child,#t2m td:first-child{width:92px}
+    #t2m td.star b{font-family:"Noto Serif TC","PMingLiU","SimSun",serif;font-size:14px;font-weight:600;display:block;line-height:1.2}
+    #t2m td.star small{display:block;font-size:9px;opacity:.82;line-height:1.2;margin-top:1px}
+    #t2m td.star.good{background:var(--good-bg);color:var(--good-ink);border-color:var(--good-line)}
+    #t2m td.star.bad{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--bad-line)}
+    #t2m td.none{color:var(--ink-faint);font-size:10px}
+    .zhaiti{background:#fffcf4}
+    .zhaiti .z-age{display:block;font-weight:700;font-size:12px;line-height:1.35;color:var(--ink)}
+    .zhaiti .z-year{display:block;font-size:9px;color:var(--ink-soft);line-height:1.3}
+    .zhaiti .z-gua{display:block;font-weight:700;font-size:13px;color:var(--gold-deep);line-height:1.35;margin-top:2px}
+    .zhaiti .note{display:inline-block;font-size:8px;padding:0 3px;margin:0 0 0 2px}
   }
   @media print{
     body{background:#fff;padding:0}
@@ -246,7 +248,16 @@
         <tbody id="t2body"></tbody>
       </table>
     </div>
-    <div class="card-list" id="cards"></div>
+    <div class="table-mobile">
+      <table id="t2m">
+        <thead><tr>
+          <th>宅體</th>
+          <th>絕命</th><th>五鬼</th><th>六煞</th><th>禍害</th>
+          <th>生氣</th><th>延年</th><th>天醫</th><th>伏位</th>
+        </tr></thead>
+        <tbody id="t2mbody"></tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -339,17 +350,15 @@ function render(){
     }).join('');
     return '<tr><td>'+r.age+'</td><td class="year">'+r.year+'</td><td>'+s.n+s.g+guaNote(r)+'</td>'+cells+'</tr>';
   }).join('');
-  $('#cards').innerHTML=rows.map(r=>{
+  $('#t2mbody').innerHTML=rows.map(r=>{
     const map=lookup(r);
     const s=S9[r.gua];
-    const line1=r.age+(r.year!=='—'?'　'+r.year:'');
-    const line2=s.n+s.g+guaNote(r);
-    const stars=ROWS.map(([abbr,full,good])=>{
-      if(!map) return '<div class="fs none"><em>'+full+'</em><b>—</b><i></i></div>';
+    const cells=ROWS.map(([abbr,full,good])=>{
+      if(!map) return '<td class="none">—</td>';
       const k=map[abbr];
-      return '<div class="fs '+(good?'good':'bad')+'"><em>'+full+'</em><b>'+S9[k].g+'</b><i>'+S9[k].dir+'</i></div>';
+      return '<td class="star '+(good?'good':'bad')+'"><b>'+S9[k].g+'</b><small>'+S9[k].dir+'</small></td>';
     }).join('');
-    return '<div class="fc"><div class="fc-info"><span class="fci1">'+line1+'</span><span class="fci2">'+line2+'</span></div><div class="fc-stars">'+stars+'</div></div>';
+    return '<tr><td class="zhaiti"><span class="z-age">'+r.age+'</span><span class="z-year">'+r.year+'</span><span class="z-gua">'+s.n+s.g+guaNote(r)+'</span></td>'+cells+'</tr>';
   }).join('');
   $('#hint').classList.add('hidden');
 }
